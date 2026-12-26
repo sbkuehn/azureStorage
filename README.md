@@ -2,7 +2,7 @@
 
 **Shannon Eldridge-Kuehn · December 24, 2026**
 
-PowerShell scripts to create Azure Storage, fill it with test data, move files in, prove the copy worked, then clean up after yourself.
+PowerShell scripts to create Azure Storage, fill with test data, move files in, prove the copy worked, then clean up after yourself.
 
 Most storage problems only show up when something is full, slow, or deleted. This kit gets you there on purpose, in a lab, before production does it for you. Fill a file share to 85% to see if the alert fires. Rehearse a file server migration with fake department data. Delete some blobs, then practice getting them back.
 
