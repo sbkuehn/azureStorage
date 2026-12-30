@@ -51,6 +51,7 @@ Done with the lab? `Remove-AzResourceGroup -Name "rg-storage-kit"` deletes every
 | Map a file share to a drive letter | [`mountAzureFiles.ps1`](mountAzureFiles.ps1) | Windows |
 | Copy a server folder to Azure Files | [`copyToAzureFiles.ps1`](copyToAzureFiles.ps1) | Windows |
 | Upload a folder to Blob Storage with raw REST calls | [`uploadFilesRawAPI.ps1`](uploadFilesRawAPI.ps1) | Anywhere |
+| Create and upload test files with C# (needs the [.NET 10 SDK](https://dotnet.microsoft.com/download)) | [`uploadTestFiles.cs`](uploadTestFiles.cs) | Anywhere |
 | **Check** | | |
 | Prove two folders match after a copy | [`compareFiles.ps1`](compareFiles.ps1) | Anywhere |
 | See how full accounts and shares are | [`storageReport.ps1`](storageReport.ps1) | Anywhere |
@@ -117,7 +118,7 @@ Soft delete has to be on before anything gets deleted, which is why that step co
 - **Preview first.** Scripts that change something accept `-WhatIf`.
 - **Watch the cost.** Azure bills for the data you store plus the transactions to write each file. Start with a small `-targetSize`, then clean up the same day.
 - **System drives are off limits.** `fillDrive.ps1` refuses the Windows system drive unless you add `-allowSystemDrive`. Filling any drive on a production server is still a bad day waiting to happen.
-- **Your files are safe from cleanup.** `cleanUp.ps1` only deletes files named `testfile-<guid>`. Anything else stays put.
+- **Your files are safe from cleanup.** `cleanUp.ps1` only deletes files named `testfile-<guid>`. In a container or file share, the script only looks inside the `storage-kit/` folder. Anything else stays put.
 
 ## Permissions
 
