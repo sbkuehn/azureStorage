@@ -1,6 +1,6 @@
 # Azure Storage Kit
 
-**Shannon Eldridge-Kuehn · December 24, 2026**
+**Shannon Eldridge-Kuehn · December 31, 2026**
 
 PowerShell scripts to create Azure Storage, fill with test data, move files in, prove the copy worked, then clean up after yourself.
 
