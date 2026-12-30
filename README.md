@@ -11,91 +11,23 @@ flowchart LR
     A[Create] --> B[Fill] --> C[Copy] --> D[Check] --> E[Protect] --> F[Clean up]
 ```
 
-## Quick start
+## Quick start: the whole kit, end to end
 
-Already comfortable with PowerShell and Azure? Start here. If you'd rather go one step at a time, jump to the [walkthroughs](#walkthroughs).
+New here? Start at the top and keep going. You'll set up your computer, build a small lab in Azure, run the full loop from the picture above, then delete everything. Each part picks up where the last one stopped, on Windows, a Mac, or Linux.
 
-You'll need [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) 5.1 or later, a current [Az module](https://learn.microsoft.com/powershell/azure/install-azure-powershell) (Az.Storage 8.0 or newer), plus an Azure subscription where you're an Owner. Storage account names have to be unique across all of Azure, so replace `ststoragekit01` with your own everywhere below.
+1. [Set up your computer](#set-up-your-computer)
+2. [Create your lab](#create-your-lab)
+3. [Run the whole loop](#run-the-whole-loop)
+4. [Delete your lab](#delete-your-lab)
 
-```powershell
-git clone https://github.com/sbkuehn/azureStorage.git azure-storage-kit
-cd azure-storage-kit
-Connect-AzAccount
+Here for one specific job? [Pick a walkthrough](#pick-a-walkthrough) instead. It'll tell you if you need the lab.
 
-# 1. Create a storage account with a container and a 100 GB file share
-.\createStorAcct.ps1 -resourceGroup "rg-storage-kit" -location "eastus" -storageAccountName "ststoragekit01" `
-                     -containerName "data" -shareName "files" -assignRoles
+**Before you start**
 
-# 2. Add 5 GB of test files to the share (give the new roles up to 10 minutes first)
-.\fillAzureFiles.ps1 -resourceGroup "rg-storage-kit" -storageAccountName "ststoragekit01" -shareName "files" -targetSize 5GB
-
-# 3. See how full the share is
-.\storageReport.ps1 -resourceGroup "rg-storage-kit" | Format-Table
-
-# 4. Delete the test files
-.\cleanUp.ps1 -storageAccountName "ststoragekit01" -shareName "files"
-```
-
-Done with the lab? `Remove-AzResourceGroup -Name "rg-storage-kit"` deletes everything in that resource group.
-
-## Pick your script
-
-| I want to... | Script | Runs on |
-| --- | --- | --- |
-| **Create** | | |
-| Create a storage account, container, or file share | [`createStorAcct.ps1`](createStorAcct.ps1) | Anywhere |
-| Create test files in a folder or server share | [`createFiles.ps1`](createFiles.ps1) | Anywhere |
-| **Fill** | | |
-| Fill a Windows Server drive to a set percent | [`fillDrive.ps1`](fillDrive.ps1) | The server |
-| Fill an Azure file share without mounting a drive | [`fillAzureFiles.ps1`](fillAzureFiles.ps1) | Anywhere |
-| Fill a blob container | [`fillBlobStorage.ps1`](fillBlobStorage.ps1) | Anywhere |
-| **Copy** | | |
-| Map a file share to a drive letter | [`mountAzureFiles.ps1`](mountAzureFiles.ps1) | Windows |
-| Copy a server folder to Azure Files | [`copyToAzureFiles.ps1`](copyToAzureFiles.ps1) | Windows |
-| Upload a folder to Blob Storage with raw REST calls | [`uploadFilesRawAPI.ps1`](uploadFilesRawAPI.ps1) | Anywhere |
-| Create and upload test files with C# (needs the [.NET 10 SDK](https://dotnet.microsoft.com/download)) | [`uploadTestFiles.cs`](uploadTestFiles.cs) | Anywhere |
-| **Check** | | |
-| Prove two folders match after a copy | [`compareFiles.ps1`](compareFiles.ps1) | Anywhere |
-| See how full accounts and shares are | [`storageReport.ps1`](storageReport.ps1) | Anywhere |
-| **Protect** | | |
-| Turn on soft delete | [`protectStorage.ps1`](protectStorage.ps1) | Anywhere |
-| Restore deleted blobs from a date range | [`retrieveSoftDeleteBlob.ps1`](retrieveSoftDeleteBlob.ps1) | Anywhere |
-| **Clean up** | | |
-| Delete the test files this kit made | [`cleanUp.ps1`](cleanUp.ps1) | Anywhere |
-| **Helper** | | |
-| Get a bearer token for any Azure REST call | [`bearerToken.ps1`](bearerToken.ps1) | Anywhere |
-
-"Anywhere" means Windows, macOS, or Linux. Keep the scripts together in one folder, since a few of them call each other.
-
-Every script explains itself:
-
-```powershell
-Get-Help .\fillDrive.ps1 -Full
-```
-
-## Walkthroughs
-
-Each walkthrough starts from nothing and ends with cleanup. Do [Set up your computer](#set-up-your-computer) once. If the walkthrough says it needs a lab, do [Create your lab](#create-your-lab) too.
-
-| I want to... | Go to | Needs a lab? | Runs on |
-| --- | --- | --- | --- |
-| Prove a disk alert works | [1. Test a disk alert](#1-test-a-disk-alert-on-a-windows-server) | No | Windows Server |
-| Make a pile of fake files | [2. Create test files](#2-create-test-files-in-a-folder-or-server-share) | No | Anywhere |
-| Test a script that deletes or archives old files | [3. Test an age-based cleanup job](#3-test-an-age-based-cleanup-job) | No | Anywhere |
-| Fill a file share to a set percent | [4. Fill an Azure file share](#4-fill-an-azure-file-share) | Yes | Anywhere |
-| Fill a blob container | [5. Fill a blob container](#5-fill-a-blob-container) | Yes | Anywhere |
-| Get a drive letter for a file share | [6. Map a file share](#6-map-a-file-share-to-a-drive-letter) | Yes | Windows |
-| Practice a file server migration | [7. Rehearse a migration](#7-rehearse-a-file-server-migration) | Yes | Windows |
-| Move real files, with permissions | [8. Run the real migration](#8-run-the-real-migration) | No, uses your real share | Windows Server |
-| Check a copy somebody else made | [9. Prove two folders match](#9-prove-two-folders-match) | No | Anywhere |
-| Upload a folder without the Az module | [10. Upload with REST calls](#10-upload-a-folder-with-rest-calls) | Yes | Anywhere |
-| Upload with C# | [11. Upload with C#](#11-create-and-upload-files-with-c) | Yes | Anywhere |
-| See what's filling up | [12. Report on your storage](#12-report-on-your-storage) | No | Anywhere |
-| Practice getting deleted blobs back | [13. Practice a blob recovery](#13-practice-a-blob-recovery) | Yes | Anywhere |
-| Get real deleted blobs back | [14. Recover blobs after a real mistake](#14-recover-blobs-after-a-real-mistake) | No, uses your real account | Anywhere |
-| Get a deleted share or container back | [15. Recover a share or container](#15-recover-a-deleted-share-or-container) | Yes | Anywhere |
-| Test premium storage | [16. Use a premium account](#16-use-a-premium-account) | No, creates its own | Anywhere |
-| Call any Azure REST API | [17. Call Azure with a bearer token](#17-call-azure-with-a-bearer-token) | No | Anywhere |
+- **Preview first.** Scripts that change something accept `-WhatIf`.
+- **Watch the cost.** Azure bills for the data you store plus the transactions to write each file. Start with a small `-targetSize`, then clean up the same day.
+- **System drives are off limits.** `fillDrive.ps1` refuses the Windows system drive unless you add `-allowSystemDrive`. Filling any drive on a production server is still a bad day waiting to happen.
+- **Your files are safe from cleanup.** `cleanUp.ps1` only deletes files named `testfile-<guid>`. In a container or file share, the script only looks inside the `storage-kit/` folder. Anything else stays put.
 
 ### Set up your computer
 
@@ -168,7 +100,129 @@ Each walkthrough starts from nothing and ends with cleanup. Do [Set up your comp
 
 5. **Wait up to 10 minutes.** New roles aren't instant. A `403` before then usually means you're early.
 
-When you're finished with every walkthrough, [delete the lab](#delete-your-lab).
+Your lab is ready. Keep going to [run the whole loop](#run-the-whole-loop), or [pick a walkthrough](#pick-a-walkthrough).
+
+### Run the whole loop
+
+This uses about 500 MB of test data. Stay in the same PowerShell window the whole way through.
+
+1. **Create** 20 test files on your computer.
+
+   ```powershell
+   .\createFiles.ps1 -fileNumber 20 -fileSize 1MB -filePath "$HOME/StorageTour/storage-kit"
+   ```
+
+   You should see `Files` with a count of 20.
+
+2. **Fill** the Azure file share. Preview first, then run it for real.
+
+   ```powershell
+   .\fillAzureFiles.ps1 -resourceGroup $rg -storageAccountName $account -shareName "files" -targetSize 500MB -WhatIf
+   .\fillAzureFiles.ps1 -resourceGroup $rg -storageAccountName $account -shareName "files" -targetSize 500MB
+   ```
+
+   You should see 5 files uploaded. Got a `403`? Your roles need a few more minutes.
+
+3. **Copy** the 20 files from step 1 to the blob container.
+
+   ```powershell
+   .\uploadFilesRawAPI.ps1 -storageAccountName $account -containerName "data" -filePath "$HOME/StorageTour"
+   ```
+
+   You should see `Uploaded` with a count of 20.
+
+4. **Check** the numbers. The `files` share should show about 0.5 GB used out of 100. The account row can stay blank for a day.
+
+   ```powershell
+   .\storageReport.ps1 -resourceGroup $rg | Format-Table
+   ```
+
+5. **Check** the contents too. Download the blobs to a second folder, then compare every file with the original.
+
+   ```powershell
+   $context = New-AzStorageContext -StorageAccountName $account -UseConnectedAccount
+   New-Item -ItemType Directory -Path "$HOME/StorageTourCopy" -Force | Out-Null
+   Get-AzStorageBlob -Container "data" -Prefix "storage-kit/" -Context $context |
+       Get-AzStorageBlobContent -Destination "$HOME/StorageTourCopy" -Force | Out-Null
+
+   .\compareFiles.ps1 -source "$HOME/StorageTour" -destination "$HOME/StorageTourCopy" -hash
+   ```
+
+   You want `Checked 20 files. Found 0 differences.`
+
+6. **Protect** the account with soft delete. Give the setting a minute to take effect.
+
+   ```powershell
+   .\protectStorage.ps1 -resourceGroup $rg -storageAccountName $account -days 7
+   ```
+
+7. **Delete the blobs "by accident."** Type `Y` when asked.
+
+   ```powershell
+   .\cleanUp.ps1 -storageAccountName $account -containerName "data"
+   ```
+
+8. **Bring them back.** You should see `Found 20 deleted blobs in that date range`, then a line for each one restored.
+
+   ```powershell
+   .\retrieveSoftDeleteBlob.ps1 -storageAccountName $account -containerName "data"
+   ```
+
+9. **Clean up** your computer. Type `Y` each time you're asked.
+
+   ```powershell
+   .\cleanUp.ps1 -path "$HOME/StorageTour"
+   .\cleanUp.ps1 -path "$HOME/StorageTourCopy"
+   Remove-Item "$HOME/StorageTour", "$HOME/StorageTourCopy" -Recurse
+   ```
+
+That's the whole kit in one pass. Want to try something specific while you have a lab? [Pick a walkthrough](#pick-a-walkthrough), then come back to delete everything.
+
+### Delete your lab
+
+1. **Check what's in the resource group.** Everything on this list is about to be deleted.
+
+   ```powershell
+   Get-AzResource -ResourceGroupName $rg | Select-Object Name, ResourceType
+   ```
+
+2. **Delete the group.** Type `Y` when asked. This can't be undone.
+
+   ```powershell
+   Remove-AzResourceGroup -Name $rg
+   ```
+
+3. **Confirm the group is gone.** An error saying the group doesn't exist is the right answer here.
+
+   ```powershell
+   Get-AzResourceGroup -Name $rg
+   ```
+
+## Pick a walkthrough
+
+Find what you want to do, then click through. Each walkthrough ends with its own cleanup. If yours needs a lab, [create one](#create-your-lab) first, then [delete the lab](#delete-your-lab) when you're done.
+
+| I want to... | Go to | Needs a lab? | Runs on |
+| --- | --- | --- | --- |
+| Prove a disk alert works | [1. Test a disk alert](#1-test-a-disk-alert-on-a-windows-server) | No | Windows Server |
+| Make a pile of fake files | [2. Create test files](#2-create-test-files-in-a-folder-or-server-share) | No | Anywhere |
+| Test a script that deletes or archives old files | [3. Test an age-based cleanup job](#3-test-an-age-based-cleanup-job) | No | Anywhere |
+| Fill a file share to a set percent | [4. Fill an Azure file share](#4-fill-an-azure-file-share) | Yes | Anywhere |
+| Fill a blob container | [5. Fill a blob container](#5-fill-a-blob-container) | Yes | Anywhere |
+| Get a drive letter for a file share | [6. Map a file share](#6-map-a-file-share-to-a-drive-letter) | Yes | Windows |
+| Practice a file server migration | [7. Rehearse a migration](#7-rehearse-a-file-server-migration) | Yes | Windows |
+| Move real files, with permissions | [8. Run the real migration](#8-run-the-real-migration) | No, uses your real share | Windows Server |
+| Check a copy somebody else made | [9. Prove two folders match](#9-prove-two-folders-match) | No | Anywhere |
+| Upload a folder without the Az module | [10. Upload with REST calls](#10-upload-a-folder-with-rest-calls) | Yes | Anywhere |
+| Upload with C# | [11. Upload with C#](#11-create-and-upload-files-with-c) | Yes | Anywhere |
+| See what's filling up | [12. Report on your storage](#12-report-on-your-storage) | No | Anywhere |
+| Practice getting deleted blobs back | [13. Practice a blob recovery](#13-practice-a-blob-recovery) | Yes | Anywhere |
+| Get real deleted blobs back | [14. Recover blobs after a real mistake](#14-recover-blobs-after-a-real-mistake) | No, uses your real account | Anywhere |
+| Get a deleted share or container back | [15. Recover a share or container](#15-recover-a-deleted-share-or-container) | Yes | Anywhere |
+| Test premium storage | [16. Use a premium account](#16-use-a-premium-account) | No, creates its own | Anywhere |
+| Call any Azure REST API | [17. Call Azure with a bearer token](#17-call-azure-with-a-bearer-token) | No | Anywhere |
+
+## Walkthroughs
 
 ### 1. Test a disk alert on a Windows Server
 
@@ -853,32 +907,42 @@ Use this when there's no cmdlet for what you need, or when you want to learn how
    Remove-Variable headers
    ```
 
-### Delete your lab
+## All the scripts
 
-1. **Check what's in the resource group.** Everything on this list is about to be deleted.
+Already know what you need? Every script on one list:
 
-   ```powershell
-   Get-AzResource -ResourceGroupName $rg | Select-Object Name, ResourceType
-   ```
+| What it does | Script | Runs on |
+| --- | --- | --- |
+| **Create** | | |
+| Create a storage account, container, or file share | [`createStorAcct.ps1`](createStorAcct.ps1) | Anywhere |
+| Create test files in a folder or server share | [`createFiles.ps1`](createFiles.ps1) | Anywhere |
+| **Fill** | | |
+| Fill a Windows Server drive to a set percent | [`fillDrive.ps1`](fillDrive.ps1) | The server |
+| Fill an Azure file share without mounting a drive | [`fillAzureFiles.ps1`](fillAzureFiles.ps1) | Anywhere |
+| Fill a blob container | [`fillBlobStorage.ps1`](fillBlobStorage.ps1) | Anywhere |
+| **Copy** | | |
+| Map a file share to a drive letter | [`mountAzureFiles.ps1`](mountAzureFiles.ps1) | Windows |
+| Copy a server folder to Azure Files | [`copyToAzureFiles.ps1`](copyToAzureFiles.ps1) | Windows |
+| Upload a folder to Blob Storage with raw REST calls | [`uploadFilesRawAPI.ps1`](uploadFilesRawAPI.ps1) | Anywhere |
+| Create and upload test files with C# (needs the [.NET 10 SDK](https://dotnet.microsoft.com/download)) | [`uploadTestFiles.cs`](uploadTestFiles.cs) | Anywhere |
+| **Check** | | |
+| Prove two folders match after a copy | [`compareFiles.ps1`](compareFiles.ps1) | Anywhere |
+| See how full accounts and shares are | [`storageReport.ps1`](storageReport.ps1) | Anywhere |
+| **Protect** | | |
+| Turn on soft delete | [`protectStorage.ps1`](protectStorage.ps1) | Anywhere |
+| Restore deleted blobs from a date range | [`retrieveSoftDeleteBlob.ps1`](retrieveSoftDeleteBlob.ps1) | Anywhere |
+| **Clean up** | | |
+| Delete the test files this kit made | [`cleanUp.ps1`](cleanUp.ps1) | Anywhere |
+| **Helper** | | |
+| Get a bearer token for any Azure REST call | [`bearerToken.ps1`](bearerToken.ps1) | Anywhere |
 
-2. **Delete the group.** Type `Y` when asked. This can't be undone.
+"Anywhere" means Windows, macOS, or Linux. Keep the scripts together in one folder, since a few of them call each other.
 
-   ```powershell
-   Remove-AzResourceGroup -Name $rg
-   ```
+Every script explains itself:
 
-3. **Confirm the group is gone.** An error saying the group doesn't exist is the right answer here.
-
-   ```powershell
-   Get-AzResourceGroup -Name $rg
-   ```
-
-## Before you fill anything
-
-- **Preview first.** Scripts that change something accept `-WhatIf`.
-- **Watch the cost.** Azure bills for the data you store plus the transactions to write each file. Start with a small `-targetSize`, then clean up the same day.
-- **System drives are off limits.** `fillDrive.ps1` refuses the Windows system drive unless you add `-allowSystemDrive`. Filling any drive on a production server is still a bad day waiting to happen.
-- **Your files are safe from cleanup.** `cleanUp.ps1` only deletes files named `testfile-<guid>`. In a container or file share, the script only looks inside the `storage-kit/` folder. Anything else stays put.
+```powershell
+Get-Help .\fillDrive.ps1 -Full
+```
 
 ## Permissions
 
